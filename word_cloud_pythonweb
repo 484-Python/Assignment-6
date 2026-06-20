@@ -1,0 +1,42 @@
+import matplotlib.pyplot as plt
+import requests
+from bs4 import BeautifulSoup
+from wordcloud import WordCloud
+import nltk
+from nltk.corpus import stopwords
+
+nltk.download('stopwords')
+
+
+url = "https://www.python.org"
+response = requests.get(url)
+
+if response.status_code == 200:
+    html_content = response.text
+else:
+    raise Exception(f"Failed to load page. Status code: {response.status_code}")
+
+soup = BeautifulSoup(html_content, 'html.parser')
+
+for element in soup(["script", "style"]):
+    element.decompose()
+
+raw_text = soup.get_text()
+words = [word.lower() for word in raw_text.split() if word.isalpha()]
+
+stop_words = set(stopwords.words('english'))
+filtered_words = [word for word in words if word not in stop_words]
+cleaned_text = " ".join(filtered_words)
+
+wordcloud = WordCloud(
+    width=800, 
+    height=400, 
+    background_color='white',
+    max_words=100
+).generate(cleaned_text)
+
+plt.figure(figsize=(10, 5))
+plt.imshow(wordcloud, interpolation='bilinear')
+plt.axis('off') 
+plt.tight_layout(pad=0)
+plt.show()
